@@ -1,0 +1,33 @@
+body{
+  font-family: Arial, sans-serif;
+  margin:20px;
+}
+
+h1{
+  text-align:center;
+}
+
+#products{
+  display:grid;
+  gap:15px;
+}
+
+.card{
+  border:1px solid #ddd;
+  padding:10px;
+  border-radius:10px;
+}
+
+.card img{
+  width:100%;
+  max-width:250px;
+  border-radius:8px;
+}
+
+button{
+  background:#28a745;
+  color:white;
+  border:none;
+  padding:10px;
+  border-radius:5px;
+}

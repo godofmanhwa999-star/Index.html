@@ -46,3 +46,26 @@ function addToCart(name, price){
 
 // Load products on page open
 loadProducts();
+function placeOrder() {
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    if (cart.length === 0) {
+        alert("Cart is empty!");
+        return;
+    }
+
+    let order = {
+        items: cart,
+        time: new Date().toString()
+    };
+
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+    orders.push(order);
+
+    localStorage.setItem("orders", JSON.stringify(orders));
+
+    localStorage.removeItem("cart");
+
+    alert("Order placed successfully!");
+}

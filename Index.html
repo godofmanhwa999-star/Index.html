@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Marketplace</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;padding:20px}
+.container{max-width:900px;margin:auto}
+.card,form,.cart{background:#fff;padding:15px;border-radius:10px;margin-top:10px}
+input,textarea{width:100%;padding:10px;margin:5px 0;box-sizing:border-box}
+button{padding:10px;border:none;border-radius:5px;cursor:pointer}
+.primary{background:#007bff;color:#fff}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+img{width:100%;max-height:200px;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>My Marketplace</h1>
+
+<div class="card">
+<h3>Admin Login</h3>
+<input id="adminPass" type="password" placeholder="Admin Password">
+<button class="primary" onclick="unlockAdmin()">Unlock</button>
+</div>
+
+<form id="productForm" style="display:none">
+<h3>Add Product</h3>
+<input id="name" placeholder="Product Name" required>
+<input id="price" type="number" placeholder="Price" required>
+<textarea id="desc" placeholder="Description"></textarea>
+<input id="image" placeholder="Image URL">
+<button class="primary" type="submit">Add Product</button>
+</form>
+
+<h2>Products</h2>
+<div id="products" class="products"></div>
+
+<div class="cart">
+<h2>Cart</h2>
+<div id="cartItems"></div>
+<p><b>Total: ₹<span id="total">0</span></b></p>
+<input id="custName" placeholder="Your Name">
+<input id="custPhone" placeholder="Phone Number">
+<textarea id="custAddress" placeholder="Address"></textarea>
+<button class="primary" onclick="orderWhatsApp()">Order on WhatsApp</button>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyCMYvuFQUJ2v5YsOGmtKZgGbxMpRFaxksA",
+ authDomain:"my-marketplace-50282.firebaseapp.com",
+ projectId:"my-marketplace-50282",
+ storageBucket:"my-marketplace-50282.firebasestorage.app",
+ messagingSenderId:"661146185826",
+ appId:"1:661146185826:web:04383645f4bff673c6613b",
+ measurementId:"G-D063FM9F5C"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.unlockAdmin = function(){
+ if(document.getElementById('adminPass').value==="Hagalagsi"){
+   document.getElementById('productForm').style.display='block';
+   alert("Admin unlocked");
+ } else alert("Wrong password");
+}
+
+let cart=[];
+
+async function loadProducts(){
+ const snap = await getDocs(collection(db,"products"));
+ const box=document.getElementById("products");
+ box.innerHTML="";
+ snap.forEach(doc=>{
+   const p=doc.data();
+   const div=document.createElement("div");
+   div.className="card";
+   div.innerHTML=`${p.image?`<img src="${p.image}">`:''}
+   <h3>${p.name}</h3>
+   <p>₹${p.price}</p>
+   <p>${p.desc||''}</p>
+   <button class="primary">Add to Cart</button>`;
+   div.querySelector("button").onclick=()=>{
+      cart.push(p);
+      renderCart();
+   };
+   box.appendChild(div);
+ });
+}
+
+document.getElementById("productForm").addEventListener("submit", async e=>{
+ e.preventDefault();
+ await addDoc(collection(db,"products"),{
+   name:name.value,
+   price:Number(price.value),
+   desc:desc.value,
+   image:image.value
+ });
+ alert("Product added");
+ e.target.reset();
+ loadProducts();
+});
+
+function renderCart(){
+ let total=0;
+ const box=document.getElementById("cartItems");
+ box.innerHTML="";
+ cart.forEach(p=>{
+   total+=Number(p.price);
+   box.innerHTML += `<p>${p.name} - ₹${p.price}</p>`;
+ });
+ document.getElementById("total").innerText=total;
+}
+
+window.orderWhatsApp=function(){
+ let total=document.getElementById("total").innerText;
+ let msg=`New Order%0AName: ${custName.value}%0APhone: ${custPhone.value}%0AAddress: ${custAddress.value}%0A%0AItems:%0A`;
+ cart.forEach(i=> msg += `${i.name} - ₹${i.price}%0A`);
+ msg += `%0ATotal: ₹${total}`;
+ window.open(`https://wa.me/918011363245?text=${msg}`,"_blank");
+}
+
+loadProducts();
+</script>
+</body>
+  </html>
